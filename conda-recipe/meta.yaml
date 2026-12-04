@@ -1,0 +1,43 @@
+{% set version = "0.1.1" %}
+
+package:
+  name: cross_annotator
+  version: {{ version }}
+
+source:
+  path: ..
+
+build:
+  noarch: python
+  number: 0
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+  entry_points:
+    - cross_annotator = cross_annotator.cli:main
+
+requirements:
+  host:
+    - python >=3.9
+    - pip
+    - setuptools >=61
+  run:
+    - python >=3.9
+    - pandas >=1.3
+
+test:
+  source_files:
+    - examples
+  imports:
+    - cross_annotator
+  commands:
+    - cross_annotator --version
+    - cross_annotator -h
+    - cross_annotator -seq_type 16S -i examples/example_16S_RDP_11.2.csv -source_db RDP_11.2 -target_db SILVA -o test_out.csv
+    - cross_annotator -seq_type WGS -i examples/example_WGS_k2.csv -source_db k2 -target_db m3 -o test_out_wgs.csv
+
+about:
+  summary: Convert abundance-matrix species names between taxonomy databases (16S and WGS).
+  description: |
+    Cross Annotator renames the species columns of a microbiome abundance matrix
+    from one database to another using built-in cross-mapping files
+    (16S: SILVA, RDP 11.2, RDP 18; WGS: Kraken2, MetaPhlAn 3, MetaPhlAn 4).
+    Columns that end up with the same name are summed, and a summary file is written.

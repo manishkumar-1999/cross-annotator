@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cross_annotator"
+dynamic = ["version"]
+description = "Convert abundance-matrix species names between taxonomy databases (16S: SILVA, RDP 11.2, RDP 18; WGS: Kraken2, MetaPhlAn 3, MetaPhlAn 4)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["pandas>=1.3"]
+
+[project.scripts]
+cross_annotator = "cross_annotator.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "cross_annotator.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cross_annotator = ["data/16S/*.csv", "data/WGS/*.tsv"]

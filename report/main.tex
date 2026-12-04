@@ -1,0 +1,1039 @@
+\documentclass[12pt,a4paper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks=false,colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+% ---------------------------------------------------------------- settings
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2.5em}
+\setlist{itemsep=0.25em,topsep=0.35em}
+\urlstyle{tt}
+\def\UrlBreaks{\do\_\do/\do.\do-}
+\newcommand{\code}{\path}
+\newcommand{\reportdate}{December 1, 2026}
+\renewcommand{\arraystretch}{1.18}
+\captionsetup{font=small,labelfont=bf}
+
+\definecolor{codebg}{RGB}{246,247,249}
+\definecolor{coderule}{RGB}{70,110,170}
+\definecolor{accent}{RGB}{31,111,92}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{coderule},
+  framesep=4pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  upquote=true,
+  aboveskip=0.8em,
+  belowskip=0.8em,
+}
+\lstnewenvironment{shell}[1][]{\lstset{#1}}{}
+
+\newtcolorbox{notebox}[1][Note]{
+  colback=white, colframe=black, boxrule=0.8pt, arc=3pt,
+  title=#1, fonttitle=\bfseries\small, coltitle=white, colbacktitle=black,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+\begin{document}
+
+% ================================================================ TITLE PAGE
+\begin{titlepage}
+\centering
+{\large\bfseries INDRAPRASTHA INSTITUTE OF\\ INFORMATION TECHNOLOGY, DELHI\par}
+\vspace{0.4cm}
+{\itshape Department of Computer Science and Engineering\par}
+\vspace{0.9cm}
+\rule{\textwidth}{0.6pt}\par
+\vspace{0.5cm}
+{\LARGE\bfseries Cross Annotator\par}
+\vspace{0.35cm}
+{\Large A Command-Line Tool and Web Application for\\ Converting Microbiome Abundance Matrices\\ Between Taxonomic Databases\par}
+\vspace{0.5cm}
+\rule{\textwidth}{0.6pt}\par
+\vspace{0.9cm}
+{\itshape An M.Tech.\ Project Report submitted\\ in partial fulfilment of the requirements for the degree of\par}
+{\bfseries\itshape Master of Technology in Computer Science and Engineering\par}
+\vspace{1.1cm}
+{\large\bfseries Submitted by\par}
+\vspace{0.3cm}
+{\Large\bfseries Manish Kumar\par}
+\vspace{0.15cm}
+Roll No.: \textbf{MT25072}\par
+M.Tech.\ CSE (2025--27)\par
+\vspace{1.1cm}
+{\large\bfseries Under the supervision of\par}
+\vspace{0.4cm}
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+{\large\bfseries Dr.\ Tarini Shankar Ghosh\par}
+\vspace{0.1cm}
+Assistant Professor\par
+Microbiome Informatics Lab\par
+IIIT-Delhi\par
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+{\large\bfseries Sourav Goswami\par}
+\vspace{0.1cm}
+Co-advisor\par
+PhD Scholar\par
+IIIT-Delhi\par
+\end{minipage}
+\vfill
+{\reportdate\par}
+\end{titlepage}
+
+% ================================================================ CERTIFICATE
+\newpage
+\thispagestyle{empty}
+\begin{center}{\LARGE\bfseries Certificate}\end{center}
+\vspace{0.6cm}
+
+This is to certify that the project report titled \textbf{``Cross Annotator: A Command-Line Tool and Web Application for Converting Microbiome Abundance Matrices Between Taxonomic Databases''} submitted by \textbf{Manish Kumar} (Roll No.\ \textbf{MT25072}), a student of the M.Tech.\ Computer Science and Engineering programme (batch 2025--27) at Indraprastha Institute of Information Technology Delhi (IIIT-Delhi), is a bona-fide record of work carried out by the candidate under our supervision at the Microbiome Informatics Lab, IIIT-Delhi.
+
+The work presented here has not been submitted, in part or in whole, to any other university or institute for the award of any degree or diploma.
+
+\vspace{2.2cm}
+\noindent
+\begin{minipage}[t]{0.48\textwidth}
+\textbf{Dr.\ Tarini Shankar Ghosh}\\
+Assistant Professor\\
+Microbiome Informatics Lab\\
+IIIT-Delhi
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\textwidth}
+\raggedleft
+\textbf{Sourav Goswami}\\
+Co-advisor\\
+PhD Scholar\\
+IIIT-Delhi
+\end{minipage}
+
+\vspace{1cm}
+Date: \reportdate
+
+% ================================================================ DECLARATION
+\newpage
+\thispagestyle{empty}
+\begin{center}{\LARGE\bfseries Declaration}\end{center}
+\vspace{0.6cm}
+
+I, \textbf{Manish Kumar}, declare that this project report titled \textbf{``Cross Annotator: A Command-Line Tool and Web Application for Converting Microbiome Abundance Matrices Between Taxonomic Databases''} is the result of my own work, carried out under the supervision of \textbf{Dr.\ Tarini Shankar Ghosh} and the co-supervision of \textbf{Sourav Goswami} at the Microbiome Informatics Lab, IIIT-Delhi.
+
+The report, or any part of it, has not been submitted for any other degree or diploma. All external sources used in this work are acknowledged in the References.
+
+\vspace{2cm}
+\begin{flushright}
+\textbf{Manish Kumar}\\
+M.Tech.\ CSE (2025--27)\\
+Roll No.\ \textbf{MT25072}\\
+Date: \reportdate
+\end{flushright}
+
+% ================================================================ ABSTRACT
+\newpage
+\thispagestyle{empty}
+\begin{center}{\LARGE\bfseries Abstract}\end{center}
+\vspace{0.4cm}
+
+Microbiome studies describe each sample by an \emph{abundance matrix}: rows are samples, columns are species, and values are read counts or relative abundances. The species names depend on the reference database used to profile the data. For 16S rRNA data the common databases are SILVA, RDP~11.2 and RDP~18. For whole-genome shotgun (WGS) data the common profilers are Kraken2, MetaPhlAn~3 and MetaPhlAn~4. The same organism often has a different name in each one, so matrices from different studies cannot be compared or combined directly.
+
+This project builds \textbf{Cross Annotator}, a tool that converts the species names of an abundance matrix from one database to another using \textbf{12 curated cross-mapping files} (6 for 16S and 6 for WGS). It changes only the column names. When several columns receive the same new name, they are summed sample by sample into one column. Every run also writes a summary of what was converted, kept, merged or not found.
+
+The tool is delivered in two forms. The first is a \textbf{conda package} with a single command, \code{cross_annotator}, that runs on Windows, Linux and macOS. The second is a \textbf{web application} that performs the same conversion inside the browser, so the user's data never leaves their computer. The two give identical output: on 19 test cases they agree character for character, and the remaining differences are explained in this report. Tested on two real study matrices (a 16S profile with 217 samples and 790 species, and a MetaPhlAn~3 profile with 216 samples and 536 species), the tool keeps every sample's total unchanged. It also brings out data issues that would otherwise be easy to miss, such as 593 names that differ from the target database only in upper/lower case.
+
+This report describes the requirements, the design, the implementation, the testing, the results on real data, and step-by-step instructions for installing and running the tool on every operating system.
+
+\textbf{Keywords:} microbiome, taxonomy, abundance matrix, 16S rRNA, metagenomics, SILVA, RDP, Kraken2, MetaPhlAn, conda, command-line tool, web application.
+
+% ================================================================ ACKNOWLEDGEMENTS
+\newpage
+\thispagestyle{empty}
+\begin{center}{\LARGE\bfseries Acknowledgements}\end{center}
+\vspace{0.4cm}
+
+I thank my supervisor, \textbf{Dr.\ Tarini Shankar Ghosh}, for the opportunity to work at the \textbf{Microbiome Informatics Lab} on a problem that sits between software engineering and microbiome research.
+
+I thank my co-advisor, \textbf{Sourav Goswami}, who defined the project, set its requirements and reviewed the design at every stage, including the rule for merging duplicate species and the contents of the summary file.
+
+I also thank \textbf{Alisha}, a member of the lab, who prepared and explained the cross-mapping files and provided the test abundance matrices.
+
+Finally, I thank my family and friends for their support during the M.Tech.\ programme.
+
+\vspace{1.5cm}
+\begin{flushright}\textbf{Manish Kumar}\end{flushright}
+
+% ================================================================ CONTENTS
+\newpage
+\tableofcontents
+\newpage
+
+% ================================================================ 1 INTRODUCTION
+\section{Introduction}
+
+\subsection{Background}
+
+Microbiome studies measure which microorganisms live in a sample, such as a stool sample from one person, and how abundant each one is. The result of a study is an \textbf{abundance matrix}: each row is a sample, each column is a species, and each value is a read count or a relative abundance. Microbiome data is \emph{sparse}: most species appear in only a few samples, so most values are zero~\cite{gloor2017}. In the two real matrices used in this project, 82--84\% of all values are zero.
+
+The species names in the matrix come from the reference database that was used to classify the sequencing reads:
+\begin{itemize}
+  \item \textbf{16S rRNA amplicon data} is usually classified against \textbf{SILVA}~\cite{quast2013} or the \textbf{Ribosomal Database Project (RDP)}~\cite{cole2014,wang2007}, which exists in several releases (here RDP~11.2 and RDP~18).
+  \item \textbf{Whole-genome shotgun (WGS) data} is usually profiled with \textbf{Kraken2}~\cite{wood2019}, \textbf{MetaPhlAn~3}~\cite{beghini2021} or \textbf{MetaPhlAn~4}~\cite{blanco2023}. These use different reference collections and different releases of the NCBI Taxonomy~\cite{schoch2020}.
+\end{itemize}
+
+Taxonomy changes over time: species are renamed, moved to new genera, or split and merged. For example, \emph{Propionibacterium acnes} is now \emph{Cutibacterium acnes}. As a result, the same organism often has different names in different databases, and two studies profiled with different databases cannot be compared directly.
+
+\subsection{Problem Statement}
+
+Given an abundance matrix whose species names come from one database (the \emph{source}), produce the same matrix with the names converted to another database (the \emph{target}), using cross-mapping files prepared by the lab. Specifically, the tool must:
+\begin{enumerate}
+  \item support the three 16S databases (SILVA, RDP~11.2, RDP~18) and the three WGS profilers (Kraken2, MetaPhlAn~3, MetaPhlAn~4), in every direction;
+  \item change \emph{only} the column names, keeping the samples and the values;
+  \item combine columns that end up with the same name by summing them row by row;
+  \item report what happened in a summary file;
+  \item be installable as a conda package and usable from the terminal on any operating system.
+\end{enumerate}
+
+\subsection{Contributions}
+
+\begin{itemize}
+  \item \textbf{A conda package}, \code{cross_annotator} version 0.1.1, with one command that takes four required arguments and one optional argument. It includes the 12 mapping files and works on Windows, Linux and macOS.
+  \item \textbf{A clear conversion rule set}: four outcome categories (\emph{converted}, \emph{case only}, \emph{unchanged}, \emph{not found}), merging by row-wise sum, and a summary file with full statistics and lists.
+  \item \textbf{A browser-based web application} that gives the same results as the command-line tool without uploading any data. It can be hosted free on GitHub Pages.
+  \item \textbf{Validation}: 28 unit tests, an independent check of all 12 mappings, an end-to-end browser test, and a character-for-character comparison of the web application with the command-line tool.
+  \item \textbf{Analysis of two real study matrices}, which also found issues in the mapping files themselves (inconsistent upper/lower case, missing strain names).
+\end{itemize}
+
+\subsection{Report Structure}
+
+Section~\ref{sec:background} covers the databases and the data. Section~\ref{sec:requirements} lists the requirements agreed with the lab. Section~\ref{sec:design} describes the design of the conversion. Section~\ref{sec:impl} describes the implementation and packaging. Section~\ref{sec:web} covers the web application. Section~\ref{sec:testing} reports the testing. Section~\ref{sec:results} gives the results on real data. Section~\ref{sec:usage} is a complete guide to installing and running the tool on Windows, Linux and macOS. Section~\ref{sec:issues} lists open issues, and Section~\ref{sec:conclusion} concludes.
+
+% ================================================================ 2 BACKGROUND
+\section{Background}\label{sec:background}
+
+\subsection{Taxonomic Databases and Profilers}
+
+\begin{itemize}
+  \item \textbf{SILVA}~\cite{quast2013}: a curated database of aligned ribosomal RNA sequences. Its names often include strain identifiers, for example \code{Acaryochloris_marina_MBIC11017}.
+  \item \textbf{RDP}~\cite{cole2014}: the Ribosomal Database Project and its naive Bayesian classifier~\cite{wang2007}. Releases 11.2 and 18 differ in naming, and the RDP~18 mapping files store names in lower case.
+  \item \textbf{Kraken2}~\cite{wood2019}: a fast $k$-mer based classifier for shotgun reads that uses the NCBI Taxonomy~\cite{schoch2020}.
+  \item \textbf{MetaPhlAn~3 and 4}~\cite{beghini2021,blanco2023}: marker-gene based profilers. MetaPhlAn~4 adds many previously uncharacterised species and follows newer taxonomy.
+\end{itemize}
+
+\subsection{The Cross-Mapping Files}
+
+The lab prepared one mapping file for every ordered pair of databases within a sequence type. Each file has a header row and two columns: the \textbf{left} column holds the name in the source database, and the \textbf{right} column holds the name of the same species in the target database. Table~\ref{tab:mappingfiles} lists them.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X r}
+\toprule
+\textbf{Type} & \textbf{Source $\rightarrow$ Target} & \textbf{File} & \textbf{Rows} \\
+\midrule
+16S & RDP 11.2 $\rightarrow$ SILVA & \code{rdp11.2tosilva.csv} & 10,657 \\
+16S & SILVA $\rightarrow$ RDP 11.2 & \code{silvatordp11.2.csv} & 32,997 \\
+16S & RDP 11.2 $\rightarrow$ RDP 18 & \code{rdp11.2tordp18.csv} & 10,684 \\
+16S & RDP 18 $\rightarrow$ RDP 11.2 & \code{rdp18tordp11.2.csv} & 10,707 \\
+16S & RDP 18 $\rightarrow$ SILVA & \code{rdp18tosilva.csv} & 16,034 \\
+16S & SILVA $\rightarrow$ RDP 18 & \code{silvatordp18.csv} & 33,236 \\
+\midrule
+WGS & Kraken2 $\rightarrow$ MetaPhlAn 3 & \code{k2_to_m3_ncbi_crossmap_d.tsv} & 942 \\
+WGS & MetaPhlAn 3 $\rightarrow$ Kraken2 & \code{m3_to_k2_ncbi_crossmap_d.tsv} & 911 \\
+WGS & Kraken2 $\rightarrow$ MetaPhlAn 4 & \code{k2_to_m4_ncbi_crossmap_d.tsv} & 372 \\
+WGS & MetaPhlAn 4 $\rightarrow$ Kraken2 & \code{m4_to_k2_ncbi_crossmap_d.tsv} & 276 \\
+WGS & MetaPhlAn 3 $\rightarrow$ MetaPhlAn 4 & \code{m3_to_m4_ncbi_crossmap_s.tsv} & 782 \\
+WGS & MetaPhlAn 4 $\rightarrow$ MetaPhlAn 3 & \code{m4_to_m3_ncbi_crossmap_s.tsv} & 735 \\
+\bottomrule
+\end{tabularx}
+\caption{The 12 cross-mapping files. The 16S files are comma-separated (CSV) and the WGS files are tab-separated (TSV).}
+\label{tab:mappingfiles}
+\end{table}
+
+An analysis of the files before building the tool found the following properties, which shaped the design:
+\begin{itemize}
+  \item \textbf{No source name maps to two different targets} in any file, so every lookup has one answer.
+  \item \textbf{Many source names share a target.} For example, \code{silvatordp11.2.csv} has 3,223 target names that receive more than one SILVA name, typically several strains of one species. Merging is therefore common, not an edge case.
+  \item \textbf{The 16S files list almost every species}, including those whose name does not change. \textbf{The WGS files list only species whose names change}: none of their rows map a name to itself.
+  \item \textbf{Upper/lower case is not consistent.} The RDP~11.2$\leftrightarrow$RDP~18 files are entirely lower case (\code{abiotrophia_defectiva}), while \code{rdp11.2tosilva.csv} is capitalised (\code{Ferrimicrobium_acidiphilum}).
+\end{itemize}
+
+% ================================================================ 3 REQUIREMENTS
+\section{Requirements}\label{sec:requirements}
+
+The requirements were set in two project meetings: Meeting~1 on 15 October 2026 and Meeting~2 on 1 November 2026. Meeting~2 replaced the earlier design, adding separate source and target arguments and making the output name optional. Table~\ref{tab:reqs} summarises the final requirements and how each one is met.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Requirement (Meeting 2)} & \textbf{How it is met} \\
+\midrule
+A conda package used from the terminal by its name & Command \code{cross_annotator}, built as a platform-independent conda package \\
+\code{-seq_type} 16S or WGS (required) & Selects the 16S or WGS set of mapping files \\
+\texttt{-i} input abundance matrix CSV (required) & Rows = sample IDs, columns = species \\
+\code{-source_db}, \code{-target_db} (required) & Select one mapping file within the set \\
+\texttt{-o} output name, optional, with a ``converted'' default & Default \code{<input>_converted.csv} next to the input \\
+Fixed list of database names, given in the manual & 16S: SILVA, RDP\_11.2, RDP\_18; WGS: k2, m3, m4 (case-insensitive) \\
+Left column = source, right column = target & Lookup is from left to right \\
+Return the full matrix; change only the names & Samples, order and values are kept \\
+Two species mapping to one name are summed row by row & Merging step with row-wise sum \\
+Summary file: exact matches, number and percentage converted, number merged, input vs output species & \code{<output>_summary.txt} with all of these, plus lists \\
+\bottomrule
+\end{tabularx}
+\caption{Requirements agreed in the project meetings.}
+\label{tab:reqs}
+\end{table}
+
+Some points were not decided in the meetings, so the implementation chose a sensible behaviour and flagged it for confirmation (Section~\ref{sec:issues}). The main ones are: what to do with names that are not in the mapping file, and how to treat names that differ only in upper/lower case.
+
+% ================================================================ 4 DESIGN
+\section{Design of the Conversion}\label{sec:design}
+
+\subsection{Overview}
+
+Figure~\ref{fig:flow} shows how one conversion works. The same logic applies to 16S and WGS; only the mapping file changes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.55cm and 0.5cm,
+  box/.style={draw=coderule, fill=codebg, rounded corners=3pt, align=center, text width=3.55cm, minimum height=1.35cm, font=\small},
+  io/.style={box, fill=accent!12, draw=accent},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=black!70}
+]
+\node[io]  (in)   {\textbf{Input}\\ abundance matrix\\ (samples $\times$ species)};
+\node[box, right=of in]  (read) {\textbf{1. Read}\\ sample IDs, species names, values};
+\node[box, right=of read] (pick) {\textbf{2. Pick mapping file}\\ seq\_type + source + target};
+\node[box, below=of pick] (look) {\textbf{3. Look up each name}\\ exact match, then ignoring case};
+\node[box, left=of look]  (cls)  {\textbf{4. Classify}\\ converted / case only / unchanged / not found};
+\node[box, left=of cls]   (merge){\textbf{5. Merge}\\ sum columns that share a name};
+\node[io, below=of cls]   (out)  {\textbf{6. Output}\\ converted matrix + summary file};
+\draw[arr] (in) -- (read);
+\draw[arr] (read) -- (pick);
+\draw[arr] (pick) -- (look);
+\draw[arr] (look) -- (cls);
+\draw[arr] (cls) -- (merge);
+\draw[arr] (merge) |- (out);
+\end{tikzpicture}
+\caption{Conversion flow of Cross Annotator.}
+\label{fig:flow}
+\end{figure}
+
+\subsection{Looking Up Names}
+
+For each column name, the tool searches the left column of the mapping file:
+\begin{enumerate}
+  \item first for an \textbf{exact} match;
+  \item if there is none, for a match \textbf{ignoring upper/lower case}. This is needed because the mapping files use different case conventions (Section~\ref{sec:background}). A case-insensitive key is used only if it leads to a single target. In \code{rdp18tosilva.csv}, for example, \code{escherichia_coli} and \code{Escherichia_coli} both appear, and they map to the same species.
+\end{enumerate}
+
+\subsection{Outcome Categories}
+
+Every input column falls into exactly one of four categories (Table~\ref{tab:status}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Category} & \textbf{Meaning} & \textbf{Output name} \\
+\midrule
+Converted & Found, and the target is a genuinely different name & Target name, as spelled in the mapping file \\
+Case only & Found, but the target differs only in upper/lower case & The user's original spelling \\
+Unchanged & Found, and the target is exactly the same name & Unchanged \\
+Not found & Not in the mapping file & The user's original name (listed in the summary) \\
+\bottomrule
+\end{tabularx}
+\caption{The four outcome categories.}
+\label{tab:status}
+\end{table}
+
+The \emph{case only} category was added after testing on real data. Without it, a 16S file converted from RDP~18 to RDP~11.2 reported 695 of 790 species (88\%) as ``converted'' even though no species got a different name: only the case of the letters changed. Counting these separately makes the percentage converted reflect real renames.
+
+\subsection{Merging Duplicate Names}
+
+After renaming, two or more columns may share a name. This happens when several source names map to the same target, or when a converted name equals another column already in the input. Following the decision in Meeting~2, these columns are \textbf{added together, sample by sample}, into one column placed where the first of them was. A sample that is missing in every merged column stays missing. Table~\ref{tab:mergeex} shows the worked example from the project's design diagram.
+
+\begin{table}[H]
+\centering
+\small
+\begin{subtable}{0.48\textwidth}
+\centering
+\begin{tabular}{l rrrr}
+\toprule
+Sample & A & B & C & D \\
+\midrule
+S1 & 12 & 0 & 5 & 0 \\
+S2 & 0 & 3 & 0 & 7 \\
+S3 & 4 & 1 & 2 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Input (source names). Mapping: A$\rightarrow$X, B$\rightarrow$Y, C$\rightarrow$Y, D$\rightarrow$D.}
+\end{subtable}\hfill
+\begin{subtable}{0.48\textwidth}
+\centering
+\begin{tabular}{l rrr}
+\toprule
+Sample & X & Y & D \\
+\midrule
+S1 & 12 & 0+5 = 5 & 0 \\
+S2 & 0 & 3+0 = 3 & 7 \\
+S3 & 4 & 1+2 = 3 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Output: B and C both became Y and were summed. Four columns became three.}
+\end{subtable}
+\caption{Merging columns that receive the same name.}
+\label{tab:mergeex}
+\end{table}
+
+Merging never changes a sample's total: counts are only moved between columns, never added or lost. This property was verified on every test (Section~\ref{sec:testing}).
+
+\subsection{The Summary File}
+
+Each run writes \code{<output>_summary.txt} next to the output CSV. It states the source, target, mapping file and number of samples, and then the statistics requested in Meeting~2: input species, species found (exact and ignoring case), converted, case only, unchanged, not found, percentage converted, columns merged, and output species. These are followed by full lists of every merged group, every converted name and every name not found. Appendix~\ref{app:summary} shows a complete example.
+
+% ================================================================ 5 IMPLEMENTATION
+\section{Implementation}\label{sec:impl}
+
+\subsection{Technology}
+
+The tool is written in Python ($\geq$3.9) and uses \textbf{pandas}~\cite{mckinney2010} for tables. It has no other dependencies. It is packaged with \texttt{setuptools} and distributed as a \textbf{conda} package~\cite{gruning2018}.
+
+\subsection{Project Layout}
+
+\begin{lstlisting}
+Cross Annotator/
+|-- src/cross_annotator/
+|   |-- __init__.py        version number (0.1.1)
+|   |-- __main__.py        allows "python -m cross_annotator"
+|   |-- cli.py             command-line arguments and messages
+|   |-- registry.py        allowed names and the 12 mapping files
+|   |-- core.py            reading, conversion, merging, summary
+|   `-- data/16S/*.csv, data/WGS/*.tsv    the 12 mapping files
+|-- tests/test_cross_annotator.py         28 automated tests
+|-- examples/              3 small example matrices
+|-- conda-recipe/meta.yaml conda build recipe
+|-- pyproject.toml         Python package definition
+|-- dist/cross_annotator-0.1.1-py_0.conda   ready-to-install package
+|-- web/                   the web application (Section 6)
+`-- README.md              user manual
+\end{lstlisting}
+
+\subsection{Modules}
+
+\textbf{\code{registry.py}} holds the fixed list of database names and a table from (sequence type, source, target) to the mapping file. File names are not built from patterns, because the 16S and WGS files follow different naming styles. Database names are accepted in any case (\texttt{silva}, \texttt{SILVA}). A WGS name given with \texttt{-seq\_type 16S} gives a helpful message, for example ``\textit{'k2' is a WGS database; did you mean -seq\_type WGS?}''.
+
+\textbf{\code{core.py}} does the work:
+\begin{itemize}
+  \item \textbf{Reading the input.} The delimiter (comma or tab) is detected from the header line. The header is read separately, so repeated species names are kept as they are; pandas would otherwise rename the second copy to \texttt{A.1} and hide the duplicate. Sample IDs are read as text, so IDs like \texttt{001} keep their leading zeros. Files written by R with an empty first header cell are supported. Any non-numeric value is reported with the column names.
+  \item \textbf{Loading the mapping.} The packaged file is read with \texttt{importlib.resources}, so it works from any installation folder.
+  \item \textbf{Converting and merging}, as in Section~\ref{sec:design}.
+  \item \textbf{Writing the output.} Decimal numbers are written with 15 significant digits, so that a sum such as $0.05+0.01$ is written as \texttt{0.06} rather than \texttt{0.060000000000000005}.
+\end{itemize}
+
+\textbf{\code{cli.py}} defines the arguments with \texttt{argparse}. Each option works with one dash (\code{-seq_type}), as specified in the meetings, and with two (\code{--seq_type}). It creates the output folder if needed, writes both files, and prints a short summary. Errors are printed as one clear line, with exit code 1 (data problems) or 2 (argument problems).
+
+\subsection{Error Handling}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Situation} & \textbf{Message} \\
+\midrule
+Unknown database name & \texttt{unknown 16S database 'RDP'. Choose one of: SILVA, RDP\_11.2, RDP\_18} \\
+WGS name with 16S & \texttt{... ('k2' is a WGS database; did you mean -seq\_type WGS?)} \\
+Same source and target & \texttt{source and target database are the same (SILVA); nothing to convert} \\
+Input file missing & \texttt{input file not found: <path>} \\
+Text in a value column & \texttt{1 species column(s) contain non-numeric values: B} \\
+Header and rows disagree & \texttt{header has 9 columns but the data rows have 8} \\
+Output equals input & \texttt{output file must be different from the input file} \\
+\bottomrule
+\end{tabularx}
+\caption{Error messages shown to the user.}
+\end{table}
+
+\subsection{Packaging}
+
+The conda recipe (\code{conda-recipe/meta.yaml}) builds a \texttt{noarch: python} package. A single build file, \code{cross_annotator-0.1.1-py_0.conda}, therefore installs on Windows, Linux and macOS. The recipe's test section installs the package into a clean environment and runs both example conversions. The package was built with \texttt{conda-build} and passed these tests.
+
+% ================================================================ 6 WEB APP
+\section{Web Application}\label{sec:web}
+
+\subsection{Purpose and Architecture}
+
+The web application lets people use Cross Annotator without installing anything. It is a static website (HTML, CSS and JavaScript) that runs \textbf{entirely in the browser}: the user's file is read and converted on their own computer and is \textbf{never uploaded}. This also means the site can be hosted free on GitHub Pages, with no server.
+
+\begin{itemize}
+  \item \code{core.js} implements the same rules as \code{core.py}, step for step, including the reading rules, the four categories, merging, the 15-significant-digit number format and the summary text.
+  \item \code{app.js} connects the page to \code{core.js}: file selection (click or drag-and-drop), the database menus, and the two download buttons.
+  \item \code{data/} holds the 12 mapping files as small JavaScript files, generated from the package's files by \code{build_data.py}. This lets the page work even when \code{index.html} is opened straight from disk. Only the mapping file for the chosen conversion is loaded.
+\end{itemize}
+
+\subsection{Using the Page}
+
+The page has four numbered steps: choose the file, choose 16S or WGS, choose the source and target databases (the target menu never offers the source again), and optionally type an output name. After \emph{Convert}, the page shows seven statistics tiles, lists of merged groups, converted names and names not found, the full summary text, and buttons to download the converted CSV and the summary. It follows the computer's light or dark theme and adapts to phone screens (Figures~\ref{fig:weblight} and~\ref{fig:webmore}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\textwidth]{figures/web_light.png}
+\caption{The web application after converting the MetaPhlAn~3 test matrix to Kraken2 (light theme).}
+\label{fig:weblight}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.62\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/web_dark_result.png}
+\caption{Result panel for the 16S test matrix (dark theme).}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.3\textwidth}
+\centering
+\includegraphics[width=\textwidth]{figures/web_phone.png}
+\caption{Phone layout.}
+\end{subfigure}
+\caption{The web application in dark theme and on a phone-sized screen.}
+\label{fig:webmore}
+\end{figure}
+
+\subsection{Deployment}
+
+The site is published with GitHub Pages from the repository \url{https://github.com/manishkumar-1999/cross-annotator}, at:
+\begin{center}
+\url{https://manishkumar-1999.github.io/cross-annotator/}
+\end{center}
+Only the contents of the \code{web} folder are published. Section~\ref{sec:webdeploy} gives the steps.
+
+% ================================================================ 7 TESTING
+\section{Testing and Validation}\label{sec:testing}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}X l}
+\toprule
+\textbf{Test} & \textbf{What it checks} & \textbf{Result} \\
+\midrule
+Unit tests (pytest) & All 12 mapping files load; all 6 directions exist per type; case-insensitive names; error messages; the design-diagram example; case-only handling; merging into an existing column; duplicate headers; tab-separated input; default output name & 28/28 pass \\
+Independent check, all 12 mappings & Random matrices (50 samples, 210--886 species, including names that merge and invented names) compared with a separately written reference implementation; per-sample totals & 12/12 identical; totals kept \\
+Conda package test & Install into a clean environment and run both examples & Pass \\
+Installed package & Version and a real-data run on the author's laptop & Pass \\
+Web vs.\ command line & Output CSV and summary compared character for character: 2 real matrices, 3 examples, and random matrices for all 12 mappings & 19/19 identical\textsuperscript{*} \\
+Browser end-to-end & Headless Chrome: file chosen through the real file picker, conversion, both downloads, a bad file, phone width, light and dark themes & Pass, no errors \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of testing. \textsuperscript{*}See the note below.}
+\label{tab:tests}
+\end{table}
+
+\begin{notebox}[Note on very long decimal numbers]
+The real matrices and examples match exactly. The random matrices also contain numbers with 16 or more significant digits (e.g.\ \texttt{0.0008594989776611328}). For these, pandas' default fast number reader in the command-line tool is slightly inexact, while the web application reads numbers exactly. With exact reading enabled in Python, all 19 cases match. A one-line change in \code{core.py} (\texttt{float\_precision="round\_trip"}) would make the two agree in every case. Real abundance tables rarely contain numbers this long.
+\end{notebox}
+
+% ================================================================ 8 RESULTS
+\section{Results on Real Data}\label{sec:results}
+
+\subsection{Test Matrices}
+
+The lab provided two abundance matrices from the same study:
+\begin{itemize}
+  \item a \textbf{16S profile}: 217 samples $\times$ 790 species, read counts, 82.2\% zeros. Its names were treated as RDP~18 (to be confirmed, Section~\ref{sec:issues});
+  \item a \textbf{MetaPhlAn~3 (WGS) profile}: 216 samples $\times$ 536 species, relative abundances summing to 100 per sample, 84.2\% zeros.
+\end{itemize}
+
+\subsection{Conversions}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{l rrrrr r}
+\toprule
+\textbf{Conversion} & \textbf{Input} & \textbf{Conv.} & \textbf{Case only} & \textbf{Unch.} & \textbf{Not found} & \textbf{Output} \\
+\midrule
+16S: RDP 18 $\rightarrow$ SILVA & 790 & 22 & 593 & 3 & 172 & 790 \\
+16S: RDP 18 $\rightarrow$ RDP 11.2 & 790 & 0 & 695 & 0 & 95 & 790 \\
+WGS: MetaPhlAn 3 $\rightarrow$ Kraken2 & 536 & 79 & 0 & 0 & 457 & 535 \\
+WGS: MetaPhlAn 3 $\rightarrow$ MetaPhlAn 4 & 536 & 62 & 0 & 0 & 474 & 535 \\
+\bottomrule
+\end{tabular}
+\caption{Results on the real matrices (number of species). In all four runs the samples, their order and every sample's total were unchanged.}
+\label{tab:results}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar stacked,
+  width=0.78\textwidth, height=5.6cm,
+  bar width=13pt,
+  xmin=0, xmax=820,
+  xlabel={Number of input species},
+  symbolic y coords={WGS m3 to m4, WGS m3 to k2, 16S RDP18 to RDP11.2, 16S RDP18 to SILVA},
+  ytick=data,
+  yticklabel style={font=\small},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=4, font=\small, draw=none},
+  reverse legend=false,
+  axis x line*=bottom, axis y line*=left,
+  enlarge y limits=0.18,
+]
+\addplot[fill=accent, draw=accent] coordinates {(22,16S RDP18 to SILVA) (0,16S RDP18 to RDP11.2) (79,WGS m3 to k2) (62,WGS m3 to m4)};
+\addplot[fill=orange!70, draw=orange!70] coordinates {(593,16S RDP18 to SILVA) (695,16S RDP18 to RDP11.2) (0,WGS m3 to k2) (0,WGS m3 to m4)};
+\addplot[fill=blue!35, draw=blue!35] coordinates {(3,16S RDP18 to SILVA) (0,16S RDP18 to RDP11.2) (0,WGS m3 to k2) (0,WGS m3 to m4)};
+\addplot[fill=gray!35, draw=gray!35] coordinates {(172,16S RDP18 to SILVA) (95,16S RDP18 to RDP11.2) (457,WGS m3 to k2) (474,WGS m3 to m4)};
+\legend{Converted, Case only, Unchanged, Not found}
+\end{axis}
+\end{tikzpicture}
+\caption{Outcome of each input species in the four conversions.}
+\label{fig:results}
+\end{figure}
+
+\subsection{Observations}
+
+\begin{itemize}
+  \item \textbf{Real renames are found and applied.} Examples: \code{Propionibacterium_acnes} $\rightarrow$ \code{Cutibacterium_acnes} (16S, to SILVA); \code{Actinomyces_cardiffensis} $\rightarrow$ \code{Schaalia_cardiffensis} and \code{Absiella_dolichum} $\rightarrow$ \code{Amedibacillus_dolichus} (WGS).
+  \item \textbf{Merging works on real data.} In MetaPhlAn~3 $\rightarrow$ Kraken2, \code{Blautia_coccoides} becomes \code{Blautia_producta}, which is already a column, so the two are summed (536 $\rightarrow$ 535 species). Every sample still sums to 100.
+  \item \textbf{Most 16S differences are only upper/lower case.} The 16S matrix uses capitalised names, while the RDP~18 mapping files are lower case. Without the \emph{case only} category, RDP~18 $\rightarrow$ RDP~11.2 would have claimed 695 conversions (88\%) where there are none.
+  \item \textbf{Many WGS species are ``not found'', as expected.} The WGS mapping files list only species whose names change, so a species that is not found already has the same name in both databases.
+  \item \textbf{172 of 790 16S species (22\%) are not in \code{rdp18tosilva.csv}.} The 16S files normally list almost every species, so this needs checking (Section~\ref{sec:issues}).
+\end{itemize}
+
+% ================================================================ 9 USAGE
+\section{Installation and Usage Guide}\label{sec:usage}
+
+This section is a complete guide for a new user. The tool needs \textbf{conda}, which comes with Anaconda or Miniconda, and the file \code{cross_annotator-0.1.1-py_0.conda} from the \code{dist} folder. The same package works on all three operating systems; only the terminal and the path style differ (Table~\ref{tab:osdiff}).
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+ & \textbf{Windows} & \textbf{Linux / macOS} \\
+\midrule
+Terminal & \emph{Anaconda Prompt} (Start menu) & \emph{Terminal} \\
+Path separator & Backslash: \texttt{examples\textbackslash file.csv} & Slash: \texttt{examples/file.csv} \\
+Paths with spaces & Put in double quotes: \texttt{"C:\textbackslash My Data\textbackslash m.csv"} & Put in quotes: \texttt{"/home/me/My Data/m.csv"} \\
+Home folder & \texttt{C:\textbackslash Users\textbackslash <name>} & \texttt{\textasciitilde} (e.g.\ \texttt{\textasciitilde/data}) \\
+Line continuation & Type the command on one line & End a line with \texttt{\textbackslash} to continue it \\
+\bottomrule
+\end{tabularx}
+\caption{Differences between operating systems.}
+\label{tab:osdiff}
+\end{table}
+
+\subsection{Step 1: Install conda (once per computer)}
+
+\textbf{Windows.} Download and install \emph{Anaconda} or \emph{Miniconda} from \url{https://www.anaconda.com/download}. Then open the \textbf{Anaconda Prompt} from the Start menu.
+
+\textbf{Linux.} In a terminal:
+\begin{shell}
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+bash Miniconda3-latest-Linux-x86_64.sh   # accept the licence; answer "yes"
+source ~/.bashrc
+conda --version
+\end{shell}
+
+\textbf{macOS.} In the Terminal app (use \code{MacOSX-x86_64} instead of \texttt{MacOSX-arm64} on Intel Macs):
+\begin{shell}
+curl -O https://repo.anaconda.com/miniconda/Miniconda3-latest-MacOSX-arm64.sh
+bash Miniconda3-latest-MacOSX-arm64.sh
+source ~/.zshrc
+conda --version
+\end{shell}
+
+\subsection{Step 2: Install Cross Annotator (once)}
+
+Copy \code{cross_annotator-0.1.1-py_0.conda} to the computer. Then go to the folder that contains it, create an environment and install the package.
+
+\textbf{Windows (Anaconda Prompt):}
+\begin{shell}
+cd "C:\Users\<name>\Desktop\Cross Annotator"
+conda create -n cross_annotator python pandas -y
+conda activate cross_annotator
+conda install dist\cross_annotator-0.1.1-py_0.conda -y
+\end{shell}
+
+\textbf{Linux / macOS (Terminal):}
+\begin{shell}
+cd ~/Cross_Annotator
+conda create -n cross_annotator python pandas -y
+conda activate cross_annotator
+conda install ./dist/cross_annotator-0.1.1-py_0.conda -y
+\end{shell}
+
+The environment is created with \texttt{python} and \texttt{pandas} first, because installing a local package file does not download its dependencies.
+
+\subsection{Step 3: Check the installation}
+
+\begin{shell}
+cross_annotator --version      # prints: cross_annotator 0.1.1
+cross_annotator -h             # shows all options and the allowed database names
+\end{shell}
+
+\subsection{Step 4: Run a conversion}
+
+The general form is:
+\begin{shell}
+cross_annotator -seq_type <16S|WGS> -i <input.csv> -source_db <DB> -target_db <DB> [-o <output.csv>]
+\end{shell}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Option} & \textbf{Required} & \textbf{Meaning} \\
+\midrule
+\code{-seq_type} & yes & \texttt{16S} or \texttt{WGS} \\
+\texttt{-i} & yes & Input abundance matrix (CSV; tab-separated also works) \\
+\code{-source_db} & yes & Database of the input names. 16S: \texttt{SILVA}, \code{RDP_11.2}, \code{RDP_18}; WGS: \texttt{k2}, \texttt{m3}, \texttt{m4} \\
+\code{-target_db} & yes & Database to convert to (same lists) \\
+\texttt{-o} & no & Output CSV; default \texttt{<input name>\_converted.csv} next to the input \\
+\texttt{-h}, \texttt{-v} & no & Help; version \\
+\bottomrule
+\end{tabularx}
+\caption{Command-line options. Database names may be typed in any case.}
+\end{table}
+
+\textbf{Examples on Windows (Anaconda Prompt):}
+\begin{shell}
+conda activate cross_annotator
+cd "C:\Users\<name>\Desktop\Cross Annotator"
+
+cross_annotator -seq_type 16S -i examples\example_16S_RDP_11.2.csv -source_db RDP_11.2 -target_db SILVA -o results\converted_SILVA.csv
+
+cross_annotator -seq_type WGS -i examples\example_WGS_k2.csv -source_db k2 -target_db m3
+
+cross_annotator -seq_type 16S -i "D:\data\my matrix.csv" -source_db SILVA -target_db RDP_18 -o "D:\data\my_matrix_RDP18.csv"
+\end{shell}
+
+\textbf{Examples on Linux / macOS (Terminal):}
+\begin{shell}
+conda activate cross_annotator
+cd ~/Cross_Annotator
+
+cross_annotator -seq_type 16S -i examples/example_16S_RDP_11.2.csv \
+    -source_db RDP_11.2 -target_db SILVA -o results/converted_SILVA.csv
+
+cross_annotator -seq_type WGS -i examples/example_WGS_k2.csv -source_db k2 -target_db m3
+
+cross_annotator -seq_type 16S -i ~/data/matrix.csv -source_db SILVA -target_db RDP_18 \
+    -o ~/data/matrix_RDP18.csv
+\end{shell}
+
+The command prints a short report, for example:
+\begin{lstlisting}
+Converted RDP_11.2 -> SILVA (16S) using rdp11.2tosilva.csv
+  8 input species: 6 converted, 0 case only, 1 unchanged, 1 not found
+  4 columns merged into 2; 6 species in the output
+  Output : results/converted_SILVA.csv
+  Summary: results/converted_SILVA_summary.txt
+\end{lstlisting}
+
+\subsection{Step 5: Read the results}
+
+Two files are written: the converted matrix (\texttt{<output>.csv}) and the summary (\code{<output>_summary.txt}). Both can be opened in Excel, a text editor, R or Python:
+\begin{shell}
+type results\converted_SILVA_summary.txt      # Windows
+cat results/converted_SILVA_summary.txt       # Linux / macOS
+\end{shell}
+Running again with the same \texttt{-o} name \textbf{overwrites} both files, so use a new name to keep earlier results.
+
+\subsection{Running Again Later}
+
+Steps 1--3 are done only once. Each later session needs only:
+\begin{shell}
+conda activate cross_annotator
+cross_annotator -seq_type ... -i ... -source_db ... -target_db ... -o ...
+\end{shell}
+
+\subsection{Other Ways to Run}
+
+\textbf{With pip instead of conda} (from the project folder, in any Python $\geq$3.9 environment):
+\begin{shell}
+pip install .
+cross_annotator --version
+\end{shell}
+
+\textbf{For developers}, so that code changes take effect without reinstalling:
+\begin{shell}
+pip install -e .
+python -m cross_annotator -h     # same as cross_annotator -h
+\end{shell}
+
+\textbf{Running the tests:}
+\begin{shell}
+pip install pytest
+pytest tests
+\end{shell}
+
+\subsection{Building the Conda Package}
+
+From the project folder, in the \texttt{base} environment:
+\begin{shell}
+conda install conda-build -y
+conda build conda-recipe --output-folder build_output
+\end{shell}
+The package appears in \code{build_output/noarch/}. On Windows, if the build fails with a ``file not found'' error deep inside the build folder, the path has exceeded Windows' 260-character limit. In that case, build in a short folder with \texttt{--croot C:\textbackslash cabuild}.
+
+\subsection{Updating and Uninstalling}
+
+\begin{shell}
+# update to a newer package file
+conda activate cross_annotator
+conda install dist/cross_annotator-<new version>-py_0.conda -y
+
+# remove the tool and its environment completely
+conda deactivate
+conda remove -n cross_annotator --all -y
+\end{shell}
+
+\subsection{Using the Web Application}
+
+\begin{enumerate}
+  \item \textbf{Online:} open \url{https://manishkumar-1999.github.io/cross-annotator/}. \textbf{Offline:} double-click \code{web/index.html}; no internet or installation is needed.
+  \item Choose or drag in the abundance matrix.
+  \item Select \textbf{16S} or \textbf{WGS}, then the source and target databases.
+  \item Optionally type an output name, then click \textbf{Convert}.
+  \item Click \textbf{Download CSV} and \textbf{Download summary}.
+\end{enumerate}
+
+\subsection{Publishing or Updating the Website}\label{sec:webdeploy}
+
+The whole project is kept in one GitHub repository. A GitHub Actions workflow (\code{.github/workflows/pages.yml}) publishes only the \code{web} folder each time a change to it is pushed. To set this up once, go to \emph{Settings} $\rightarrow$ \emph{Pages} on GitHub, set \emph{Source} to \emph{GitHub Actions}, and leave \emph{Custom domain} empty. Lab data and meeting documents are excluded through the \code{.gitignore} file. The commands below are the same in Git Bash (Windows) and in a Linux or macOS terminal. To update the code or the site later:
+\begin{shell}
+git add <changed files>
+git commit -m "Describe the change"
+git push
+\end{shell}
+If a mapping file changes, first regenerate the website's copy of the mapping files:
+\begin{shell}
+python web/build_data.py
+\end{shell}
+
+\subsection{Troubleshooting}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.2cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Problem} & \textbf{Solution} \\
+\midrule
+\texttt{'cross\_annotator' is not recognized} / \texttt{command not found} & Run \texttt{conda activate cross\_annotator} first. The prompt should show \texttt{(cross\_annotator)}. \\
+\texttt{unknown 16S database ...} & Use a name from the allowed list (\texttt{cross\_annotator -h}). \\
+\texttt{input file not found} & Check the path. Put paths with spaces in quotes. \\
+\texttt{non-numeric values} & The matrix contains text in a value column. Remove metadata columns, so that only the sample-ID column contains text. \\
+Many species ``not found'' with WGS & Normal: the WGS files list only renamed species. \\
+Old version still runs & Reinstall the new package file and check with \texttt{cross\_annotator --version}. \\
+Website shows 404 & Wait 1--2 minutes after publishing. Check that \code{index.html} is at the top of the repository. \\
+\bottomrule
+\end{tabularx}
+\caption{Common problems and solutions.}
+\end{table}
+
+% ================================================================ 10 ISSUES
+\section{Open Issues}\label{sec:issues}
+
+The following points need confirmation from the lab. The tool already handles each one in a reasonable way, and each is simple to change.
+
+\begin{enumerate}
+  \item \textbf{Source database of the 16S test matrix.} It was treated as RDP~18. Ignoring case, its names match RDP~11.2 slightly better (714 names) than RDP~18 (695 names).
+  \item \textbf{Case of the RDP~18 mapping files.} They are entirely lower case, unlike the other files. As a result, a few genuine renames come out in lower case (e.g.\ \code{Klebsiella_alba} $\rightarrow$ \code{klebsiella_quasipneumoniae}).
+  \item \textbf{Strains missing from \code{silvatordp18.csv}.} Strain-level SILVA names present in \code{silvatordp11.2.csv} (e.g.\ \code{Acaryochloris_marina_CRS}) are absent, so those strains are not merged when converting to RDP~18.
+  \item \textbf{172 of 790 16S species not found in \code{rdp18tosilva.csv}.} This is high for a 16S file and should be checked.
+  \item \textbf{Names not found} keep their original name and are listed in the summary. This rule was not decided in the meetings.
+  \item \textbf{Output names that differ only in case} are not merged automatically; the summary shows a warning instead.
+  \item \textbf{Percentage converted} is currently converted $\div$ all input species. An alternative is converted $\div$ species found.
+  \item \textbf{Exact reading of very long decimals} in the command-line tool (Section~\ref{sec:testing}).
+\end{enumerate}
+
+% ================================================================ 11 CONCLUSION
+\section{Conclusion and Future Work}\label{sec:conclusion}
+
+\subsection{Summary}
+
+This project delivers Cross Annotator, a tool that converts the species names of microbiome abundance matrices between six databases, using the lab's 12 cross-mapping files. It meets every requirement set in the project meetings. It is available as a cross-platform conda package and as a browser-based web application that gives the same results without uploading data. Extensive tests show that it changes only names, merges duplicates correctly, and never changes a sample's total. Runs on two real study matrices show that the tool works at realistic scale. They also showed why a separate \emph{case only} category is needed, and they revealed several issues in the mapping files that are worth fixing at the source.
+
+\subsection{Future Work}
+
+\begin{enumerate}
+  \item \textbf{Publish on Bioconda}~\cite{gruning2018}, so that users can install with \texttt{conda install -c bioconda cross\_annotator}, without copying a package file.
+  \item \textbf{Resolve the open issues} in Section~\ref{sec:issues}, especially the case conventions and gaps in the RDP~18 mapping files.
+  \item \textbf{Add more databases}, such as GTDB or newer SILVA and MetaPhlAn releases, by adding mapping files and one line each in the registry.
+  \item \textbf{Support higher taxonomic ranks} (genus, family), by converting at species level and then aggregating.
+  \item \textbf{Batch mode}, to convert a whole folder of matrices with one command.
+\end{enumerate}
+
+% ================================================================ REFERENCES
+\begin{thebibliography}{10}
+\setlength{\itemsep}{0.2em}
+\small
+
+\bibitem{quast2013}
+C.~Quast, E.~Pruesse, P.~Yilmaz, J.~Gerken, T.~Schweer, P.~Yarza, J.~Peplies, and F.~O. Gl{\"o}ckner.
+The SILVA ribosomal RNA gene database project: improved data processing and web-based tools.
+\emph{Nucleic Acids Research}, 41(D1): D590--D596, 2013.
+
+\bibitem{cole2014}
+J.~R. Cole, Q.~Wang, J.~A. Fish, B.~Chai, D.~M. McGarrell, Y.~Sun, C.~T. Brown, A.~Porras-Alfaro, C.~R. Kuske, and J.~M. Tiedje.
+Ribosomal Database Project: data and tools for high throughput rRNA analysis.
+\emph{Nucleic Acids Research}, 42(D1): D633--D642, 2014.
+
+\bibitem{wang2007}
+Q.~Wang, G.~M. Garrity, J.~M. Tiedje, and J.~R. Cole.
+Naive Bayesian classifier for rapid assignment of rRNA sequences into the new bacterial taxonomy.
+\emph{Applied and Environmental Microbiology}, 73(16): 5261--5267, 2007.
+
+\bibitem{wood2019}
+D.~E. Wood, J.~Lu, and B.~Langmead.
+Improved metagenomic analysis with Kraken 2.
+\emph{Genome Biology}, 20: 257, 2019.
+
+\bibitem{beghini2021}
+F.~Beghini et al.
+Integrating taxonomic, functional, and strain-level profiling of diverse microbial communities with bioBakery 3.
+\emph{eLife}, 10: e65088, 2021.
+
+\bibitem{blanco2023}
+A.~Blanco-M{\'i}guez et al.
+Extending and improving metagenomic taxonomic profiling with uncharacterized species using MetaPhlAn 4.
+\emph{Nature Biotechnology}, 41: 1633--1644, 2023.
+
+\bibitem{schoch2020}
+C.~L. Schoch et al.
+NCBI Taxonomy: a comprehensive update on curation, resources and tools.
+\emph{Database}, 2020: baaa062, 2020.
+
+\bibitem{gloor2017}
+G.~B. Gloor, J.~M. Macklaim, V.~Pawlowsky-Glahn, and J.~J. Egozcue.
+Microbiome datasets are compositional: and this is not optional.
+\emph{Frontiers in Microbiology}, 8: 2224, 2017.
+
+\bibitem{mckinney2010}
+W.~McKinney.
+Data structures for statistical computing in Python.
+In \emph{Proceedings of the 9th Python in Science Conference}, pages 56--61, 2010.
+
+\bibitem{gruning2018}
+B.~Gr{\"u}ning et al.
+Bioconda: sustainable and comprehensive software distribution for the life sciences.
+\emph{Nature Methods}, 15: 475--476, 2018.
+
+\end{thebibliography}
+
+% ================================================================ APPENDIX
+\appendix
+
+\section{Command-Line Help}\label{app:help}
+
+Output of \texttt{cross\_annotator -h}:
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+usage: cross_annotator [-h] -seq_type {16S,WGS} -i INPUT -source_db DB
+                       -target_db DB [-o OUTPUT] [-v]
+
+Convert the species names (columns) of an abundance matrix from one taxonomy
+database to another. Columns that end up with the same name are summed into
+one column. A summary file is written next to the output.
+
+options:
+  -h, --help            show this help message and exit
+  -seq_type, --seq_type {16S,WGS}
+                        sequence type of the data: 16S or WGS
+  -i, --input INPUT     input abundance matrix CSV (rows = sample IDs,
+                        columns = species)
+  -source_db, --source_db DB
+                        database the input species names come from
+  -target_db, --target_db DB
+                        database to convert the species names to
+  -o, --output OUTPUT   output CSV (default: <input name>_converted.csv
+                        next to the input)
+  -v, --version         show program's version number and exit
+
+allowed database names:
+  16S : SILVA, RDP_11.2, RDP_18
+  WGS : k2 (Kraken2), m3 (MetaPhlAn 3), m4 (MetaPhlAn 4)
+\end{lstlisting}
+
+\clearpage
+\section{Example Summary File}\label{app:summary}
+
+Summary written for the real MetaPhlAn~3 matrix converted to Kraken2 (lists shortened):
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
+Cross Annotator summary
+=======================
+
+Source -> target          : m3 -> k2  (WGS)
+Mapping file              : m3_to_k2_ncbi_crossmap_d.tsv
+Samples (rows)            : 216
+
+Input species (columns)   : 536
+Found in mapping file     : 79  (14.74%)
+  - exact name match      : 79
+  - match ignoring case   : 0
+Converted to a new name   : 79
+Case only (name kept)     : 0
+Found, name unchanged     : 0
+Not found (name kept)     : 457
+Percentage converted      : 14.74%
+Merged (same target name) : 2 columns -> 1
+Output unique species     : 535
+
+Note: the WGS mapping files list only species whose names differ between
+the two databases. A species that is not found keeps its name.
+
+Merged columns (1)
+----------------------------------------
+Blautia_producta = Blautia_coccoides + Blautia_producta
+
+Converted names (79)
+----------------------------------------
+Absiella_dolichum -> Amedibacillus_dolichus
+Actinomyces_cardiffensis -> Schaalia_cardiffensis
+Actinomyces_georgiae -> Schaalia_georgiae
+...
+
+Not found in mapping file, name kept (457)
+----------------------------------------
+Abiotrophia_sp_HMSC24B09
+...
+\end{lstlisting}
+
+\end{document}

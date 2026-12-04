@@ -1,0 +1,33 @@
+# ---- Not public: lab data, meeting documents and outputs made from lab data ----
+abundance matrices/
+results/
+*.pdf
+
+# Original mapping files: the same files are in src/cross_annotator/data/
+/16S/
+/WGS/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+.pytest_cache/
+
+# ---- LaTeX build files ----
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# ---- Editors and operating systems ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
